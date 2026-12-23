@@ -1,18 +1,18 @@
-# Game Studio Agents · استوديو ألعاب بالوكلاء
+# Game Studio Agents
 
-A lightweight multi-agent game studio built with [Google ADK](https://google.github.io/adk-docs/) and Gemini. Give it a game idea and its agents design it, balance it with real simulations, and write a playable prototype.
+**English** · [العربية](README.ar.md)
 
-نظام وكلاء ذكاء اصطناعي مبني على Google ADK يصمم الألعاب، ويوازن أرقامها بمحاكاة حقيقية، ويكتب نموذجًا أوليًا قابلًا للتشغيل.
+A lightweight multi-agent game studio built with [Google ADK](https://google.github.io/adk-docs/) and Gemini. Give it a game idea and its agents design it, balance its numbers with real simulations, and write a playable Python prototype.
 
-## الوكلاء
+## Agents
 
-| الوكيل | المهمة | الأدوات |
+| Agent | Role | Tools |
 |---|---|---|
-| `studio_director` | المنسق: يوجّه كل طلب إلى الوكيل المناسب | — |
-| `creative_designer` | فكرة اللعبة، الآليات، المستويات، القصة والشخصيات | `save_file` |
-| `balance_lab` | تحليل التوازن ومحاكاة المعارك والاقتصاد | `analyze_unit_balance`، `simulate_battle`، `simulate_economy`، `roll_dice` |
-| `dev_qa` | كتابة نموذج أولي بـ Python وفحصه | `check_python_code`، `save_file` |
-| `quick_production` | خط إنتاج: تصميم ← موازنة ← كود | الوكلاء الثلاثة بالترتيب |
+| `studio_director` | Coordinator: routes each request to the right agent | — |
+| `creative_designer` | Game concept, mechanics, levels, story and characters | `save_file` |
+| `balance_lab` | Balance analysis, battle and economy simulations | `analyze_unit_balance`, `simulate_battle`, `simulate_economy`, `roll_dice` |
+| `dev_qa` | Writes and checks a Python prototype | `check_python_code`, `save_file` |
+| `quick_production` | Full pipeline: design → balance → code | The three agents above, in order |
 
 ```
 studio_director
@@ -25,11 +25,11 @@ studio_director
     └── pipe_dev_qa
 ```
 
-المحاكاة تتم بكود Python حقيقي (Monte Carlo) داخل `game_studio/tools.py`، فالنموذج لا يخمّن الأرقام. وكل الملفات التي يكتبها الوكلاء تُحفظ في مجلد `game_output/` فقط، ولا يمكنها الكتابة خارجه.
+Simulations run as real Python code (Monte Carlo) in `game_studio/tools.py`, so the model never guesses the numbers. Agents can only write files inside `game_output/`.
 
-## التشغيل
+## Getting started
 
-المتطلبات: Python 3.10 أو أحدث (جُرّب على 3.13)، ومفتاح Gemini API من [Google AI Studio](https://aistudio.google.com/apikey).
+Requirements: Python 3.10 or newer (tested on 3.13) and a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
 
 ```powershell
 python -m venv .venv
@@ -38,40 +38,44 @@ pip install -r requirements.txt
 copy game_studio\.env.example game_studio\.env
 ```
 
-افتح `game_studio\.env` وضع مفتاحك مكان `your_key_here`.
+On macOS or Linux, activate with `source .venv/bin/activate` and copy with `cp`.
 
-**واجهة الويب** (ثم افتح http://localhost:8000):
+Open `game_studio/.env` and replace `your_key_here` with your key.
+
+**Web UI** (then open http://localhost:8000):
 
 ```powershell
 adk web game_studio
 ```
 
-**من الطرفية:**
+**Terminal:**
 
 ```powershell
 python run_studio.py
 ```
 
-## أمثلة على الطلبات
+## Example prompts
 
-- «صمّم لعبة استراتيجية صحراوية فيها 4 وحدات»
-- «حاكِ معركة بين فارس (200 حياة، 25 ضرر) ورامي (70 حياة، 12 ضرر) واقترح توازنًا»
-- «اصنع لي لعبة كاملة عن قراصنة الخليج»
+- "Design a desert strategy game with 4 unit types"
+- "Simulate a battle between a knight (200 HP, 25 damage) and an archer (70 HP, 12 damage) and suggest a balance"
+- "Build me a complete pirate game"
 
-## استهلاك الحصة
+Agents reply in Arabic by default. To change the reply language, edit the `COMMON` rules in `game_studio/agent.py`.
 
-النموذج الافتراضي `gemini-3.5-flash-lite`، لأن حدوده في الخطة المجانية أعلى. الطلب العادي يستهلك من 2 إلى 4 طلبات للنموذج، والإنتاج الكامل نحو 6 إلى 8. عند تجاوز حد الطلبات (429) ينتظر البرنامج ويعيد المحاولة تلقائيًا. لتغيير النموذج عدّل `GAME_STUDIO_MODEL` في ملف `.env`.
+## Quota usage
 
-## هيكل المشروع
+The default model is `gemini-3.5-flash-lite`, which has higher free-tier limits. A typical request uses 2 to 4 model calls, and a full production run about 6 to 8. When a rate limit (HTTP 429) is hit, the client waits and retries automatically. To change the model, set `GAME_STUDIO_MODEL` in `.env`.
+
+## Project structure
 
 ```
 game_studio/
 ├── __init__.py
-├── agent.py        # تعريف الوكلاء والمنسق
-├── tools.py        # أدوات المحاكاة والتحليل والملفات
-└── .env.example    # قالب الإعدادات (انسخه إلى .env)
-run_studio.py       # تشغيل من الطرفية
+├── agent.py        # Agent and coordinator definitions
+├── tools.py        # Simulation, analysis and file tools
+└── .env.example    # Settings template (copy to .env)
+run_studio.py       # Terminal runner
 requirements.txt
 ```
 
-> لا ترفع ملف `.env` أبدًا: فيه مفتاحك. ملف `.gitignore` يستبعده تلقائيًا.
+> Never commit your `.env` file: it holds your API key. `.gitignore` already excludes it.
