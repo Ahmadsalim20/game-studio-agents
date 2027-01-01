@@ -1,0 +1,3 @@
+# Only what the tests need. The tests load game_studio/tools.py directly,
+# so Google ADK and an API key are not required to run them.
+pytest>=8
